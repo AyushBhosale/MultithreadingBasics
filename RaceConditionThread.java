@@ -1,6 +1,14 @@
 import java.lang.*;
 import java.util.concurrent.Semaphore;
 
+class RaceConditionThread extends Thread {
+    @Override
+    public void run() {
+        for (int i = 0; i < 1000; i++) {
+                basics.count++;
+        }
+    }
+}
 
 class SemaphoreThread extends Thread {
     @Override
@@ -19,6 +27,7 @@ class SemaphoreThread extends Thread {
         
     }
 }
+
 class SynchronizedThread extends Thread {
     
     @Override
@@ -35,6 +44,29 @@ class basics{
     static int count = 0;
     final static Semaphore flip = new Semaphore(1);
     final static Object finalLock = new Object(); //The lock should reside alongside the shared state it protects (basics).
+    
+    static void countModifierNaive(){
+
+        try {
+            Thread[] threads = new Thread[10];
+            
+            for (int i = 0; i < threads.length; i++) {
+            threads[i] = new RaceConditionThread();
+            threads[i].start();
+            }
+
+            for (int i = 0; i < threads.length; i++) {
+                threads[i].join();
+            }
+
+            System.out.println(count);            
+        } catch (Exception e) {
+            System.err.println(e);
+        }
+
+
+    }
+
     static void countModifierSemaphore(){
         
         try {
